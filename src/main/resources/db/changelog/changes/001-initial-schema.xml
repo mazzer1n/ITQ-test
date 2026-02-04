@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+    <changeSet id="001-documents" author="app">
+        <createTable tableName="documents">
+            <column name="id" type="BIGSERIAL">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="unique_number" type="UUID">
+                <constraints nullable="false" uniqueConstraintName="uk_documents_unique_number"/>
+            </column>
+            <column name="author" type="VARCHAR(255)"/>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="status" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_documents_status" tableName="documents">
+            <column name="status"/>
+        </createIndex>
+        <createIndex indexName="idx_documents_author" tableName="documents">
+            <column name="author"/>
+        </createIndex>
+        <createIndex indexName="idx_documents_created_at" tableName="documents">
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="001-history" author="app">
+        <createTable tableName="history">
+            <column name="id" type="BIGSERIAL">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="document_id" type="BIGINT">
+                <constraints nullable="false" references="documents(id)" foreignKeyName="fk_history_document"/>
+            </column>
+            <column name="user_id" type="BIGINT"/>
+            <column name="action" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(1000)"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_history_document_id" tableName="history">
+            <column name="document_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="001-registry" author="app">
+        <createTable tableName="registry">
+            <column name="id" type="BIGSERIAL">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="document_id" type="BIGINT"/>
+            <column name="unique_number" type="UUID"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="idx_registry_document_id" tableName="registry">
+            <column name="document_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>
